@@ -6,6 +6,7 @@ import { employeesRouter } from "./hr/employees";
 import { attendanceRouter } from "./hr/attendance";
 import { payrollRouter } from "./hr/payroll";
 import { reportsRouter } from "./hr/reports";
+import { aiRouter } from "./hr/ai";
 
 export const appRouter = router({
   system: systemRouter,
@@ -21,6 +22,7 @@ export const appRouter = router({
   attendance: attendanceRouter,
   payroll: payrollRouter,
   reports: reportsRouter,
+  ai: aiRouter,
 });
 
 export type AppRouter = typeof appRouter;

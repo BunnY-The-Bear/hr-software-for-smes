@@ -55,6 +55,13 @@ export const payroll = mysqlTable("payroll", {
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 }, table => ({ employeeMonthUnique: uniqueIndex("payroll_employee_month_unique").on(table.employeeId, table.payMonth) }));
 
+/** App-wide daily cap shared across authenticated HR users and assistant features. */
+export const aiDailyUsage = mysqlTable("ai_daily_usage", {
+  usageDay: varchar("usageDay", { length: 10 }).primaryKey(),
+  requestCount: int("requestCount").default(0).notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 export type Employee = typeof employees.$inferSelect;
