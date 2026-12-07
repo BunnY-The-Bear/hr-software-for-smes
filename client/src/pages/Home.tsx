@@ -1,25 +1,26 @@
-import { Button } from "@/components/ui/button";
-import { Loader2 } from "lucide-react";
-import { Streamdown } from 'streamdown';
+import { Link } from "wouter";
+import { ArrowRight, CalendarDays, Clock3, Plus, Sparkles, Users } from "lucide-react";
+import { trpc } from "@/lib/trpc";
 
-/**
- * All content in this page are only for example, replace with your own feature implementation
- * When building pages, remember your instructions in Frontend Workflow, Frontend Best Practices, Design Guide and Common Pitfalls
- */
+function localDate() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
+const labels: Record<string, string> = { present: "ရောက်ရှိ", late: "နောက်ကျ", absent: "ပျက်ကွက်", leave: "ခွင့်ယူ" };
 export default function Home() {
-  // If theme is switchable in App.tsx, we can implement theme toggling like this:
-  // const { theme, toggleTheme } = useTheme();
+  const employees = trpc.employees.list.useQuery({ activeOnly: true });
+  const attendance = trpc.attendance.list.useQuery({ workDate: localDate() });
+  const all = employees.data ?? [];
+  const rows = attendance.data ?? [];
+  const recorded = new Set(rows.map(row => row.employeeId)).size;
+  const present = rows.filter(row => row.status === "present").length;
+  const late = rows.filter(row => row.status === "late").length;
+  const absent = rows.filter(row => row.status === "absent").length;
+  const percent = all.length ? Math.round((present / all.length) * 100) : 0;
+  const today = new Date().toLocaleDateString("my-MM", { weekday: "long", day: "numeric", month: "long" });
 
-  return (
-    <div className="min-h-screen flex flex-col">
-      <main>
-        {/* Example: lucide-react for icons */}
-        <Loader2 className="animate-spin" />
-        Example Page
-        {/* Example: Streamdown for markdown rendering */}
-        <Streamdown>Any **markdown** content</Streamdown>
-        <Button variant="default">Example Button</Button>
-      </main>
-    </div>
-  );
+  return <div className="page-content dashboard-content">
+    <div className="welcome-banner"><div className="banner-copy"><div className="eyebrow light-eyebrow"><Sparkles size={14} /> PEOPLE OPERATIONS</div><h1>နေ့စဉ်လုပ်ငန်းများကို<br /><span>ရှင်းရှင်းလင်းလင်း စတင်ပါ။</span></h1><p>ဝန်ထမ်းစာရင်းနှင့် တက်ရောက်မှုကို တစ်နေရာတည်းမှာ စီမံပါ။</p><div className="banner-actions"><Link href="/attendance" className="banner-button">ယနေ့တက်ရောက်မှု <ArrowRight size={16} /></Link><Link href="/employees" className="banner-link">ဝန်ထမ်းစာရင်းသို့</Link></div></div><div className="banner-ornament"><div className="ornament-ring ring-one" /><div className="ornament-ring ring-two" /><div className="ornament-core"><CalendarDays size={27} /></div><span className="ornament-label">PEOPLE · DAY BY DAY</span></div><div className="banner-date"><span>ယနေ့</span><b>{today}</b></div></div>
+    <div className="section-title-row"><div><h2>ယနေ့၏ အခြေအနေ</h2><span>တက်ရောက်မှုအကျဉ်းချုပ်</span></div><Link className="text-link" href="/attendance">အသေးစိတ်ကြည့်ရန် <ArrowRight size={15} /></Link></div>
+    <div className="stat-cards dashboard-stats"><div className="stat-card stat-card-main"><div className="stat-head"><span className="stat-label">အလုပ်လုပ်နေသော ဝန်ထမ်း</span><div className="stat-icon plum"><Users size={18} /></div></div><strong>{employees.isLoading ? "—" : all.length}</strong><span className="stat-foot">ဝန်ထမ်းစာရင်းမှ</span></div><div className="stat-card"><div className="stat-head"><span className="stat-label">ရောက်ရှိ</span><div className="stat-icon green"><Users size={17} /></div></div><strong>{attendance.isLoading ? "—" : present}</strong><span className="stat-foot"><i className="dot-present" /> {all.length ? `${percent}% အလုပ်တက်` : "ယနေ့မှတ်တမ်း"}</span></div><div className="stat-card"><div className="stat-head"><span className="stat-label">နောက်ကျ</span><div className="stat-icon amber"><Clock3 size={17} /></div></div><strong>{attendance.isLoading ? "—" : late}</strong><span className="stat-foot"><i className="dot-late" /> ယနေ့မှတ်တမ်း</span></div><div className="stat-card"><div className="stat-head"><span className="stat-label">မမှတ်ရသေး</span><div className="stat-icon slate"><CalendarDays size={17} /></div></div><strong>{attendance.isLoading ? "—" : Math.max(all.length - recorded, 0)}</strong><span className="stat-foot">ဝန်ထမ်း {all.length} ဦးအနက်</span></div></div>
+    <div className="dashboard-columns"><section className="panel overview-panel"><div className="panel-heading"><div><div className="eyebrow">TODAY · ATTENDANCE</div><h2>တက်ရောက်မှု စာရင်း</h2></div><Link className="panel-link" href="/attendance">အားလုံးကြည့်ရန် <ArrowRight size={14} /></Link></div>{attendance.isLoading ? <div className="table-message">မှတ်တမ်းဖတ်နေသည်…</div> : rows.length ? <div className="mini-list">{rows.slice(0, 5).map(row => <div className="mini-row" key={row.id}><div className={`employee-avatar avatar-${row.employeeId % 5}`}>{row.employeeName.slice(0, 1)}</div><div className="mini-name"><b>{row.employeeName}</b><span>{row.employeeCode} · {row.department || "ဌာနမသတ်မှတ်"}</span></div><span className={`state-pill ${row.status === "present" ? "state-active" : row.status === "late" ? "state-late" : row.status === "absent" ? "state-inactive" : "state-leave"}`}><i />{labels[row.status]}</span><span className="mini-time">{row.checkIn || "—"}</span></div>)}</div> : <div className="compact-empty"><div className="empty-icon"><CalendarDays size={21} /></div><div><b>{all.length ? "ယနေ့ တက်ရောက်မှု မမှတ်ရသေးပါ" : "ဝန်ထမ်းစာရင်း စတင်ပါ"}</b><span>{all.length ? "တက်ရောက်မှုစာရင်းမှ ဝန်ထမ်းများကို စတင်မှတ်တမ်းတင်နိုင်သည်။" : "ပထမဆုံးဝန်ထမ်းကို ထည့်ပြီး HR Lite ကို စတင်ပါ။"}</span></div><Link href={all.length ? "/attendance" : "/employees"} className="button-secondary"><Plus size={15} /> {all.length ? "စာရင်းမှတ်ရန်" : "ဝန်ထမ်းထည့်ရန်"}</Link></div>}<div className="overview-foot"><span><i className="dot-absent" /> ပျက်ကွက် {absent} ဦး</span><span>အချိန်နှင့်အမျှ သိမ်းဆည်းနိုင်သည်</span></div></section>
+      <section className="panel quick-panel"><div className="panel-heading"><div><div className="eyebrow">QUICK ACCESS</div><h2>အမြန်လုပ်ဆောင်ရန်</h2></div></div><Link href="/employees" className="quick-action"><div className="quick-icon purple"><Users size={19} /></div><div><b>ဝန်ထမ်းအသစ် ထည့်ရန်</b><span>အဖွဲ့ဝင်တစ်ဦး ထပ်ထည့်ပါ</span></div><ArrowRight size={16} /></Link><Link href="/attendance" className="quick-action"><div className="quick-icon green"><CalendarDays size={19} /></div><div><b>တက်ရောက်မှု မှတ်ရန်</b><span>ယနေ့စာရင်းကို အပ်ဒိတ်လုပ်ပါ</span></div><ArrowRight size={16} /></Link><div className="future-card"><div className="future-spark"><Sparkles size={16} /></div><div><b>လုပ်ဆောင်ချက်များ ထပ်တိုးနိုင်သည်</b><span>ခွင့်ရက်၊ လစာနှင့် အစီရင်ခံစာများအတွက် သီးခြား module များထည့်နိုင်သည်။</span></div></div></section></div>
+  </div>;
 }
