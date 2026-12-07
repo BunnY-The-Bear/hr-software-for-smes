@@ -15,6 +15,13 @@
       "when": 1796623105578,
       "tag": "0001_damp_molly_hayes",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1796625161481,
+      "tag": "0002_shiny_rattler",
+      "breakpoints": true
     }
   ]
 }

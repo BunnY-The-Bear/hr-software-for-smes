@@ -40,9 +40,26 @@ export const attendance = mysqlTable("attendance", {
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 }, table => ({ employeeDayUnique: uniqueIndex("attendance_employee_day_unique").on(table.employeeId, table.workDate) }));
 
+/** Payroll is a monthly ledger; monetary fields use whole MMK units and are manually entered. */
+export const payroll = mysqlTable("payroll", {
+  id: int("id").autoincrement().primaryKey(),
+  employeeId: int("employeeId").notNull().references(() => employees.id),
+  payMonth: varchar("payMonth", { length: 7 }).notNull(),
+  baseSalary: int("baseSalary").notNull(),
+  allowance: int("allowance").default(0).notNull(),
+  deduction: int("deduction").default(0).notNull(),
+  status: mysqlEnum("status", ["draft", "paid", "void"]).default("draft").notNull(),
+  note: varchar("note", { length: 240 }),
+  paidAt: timestamp("paidAt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+}, table => ({ employeeMonthUnique: uniqueIndex("payroll_employee_month_unique").on(table.employeeId, table.payMonth) }));
+
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 export type Employee = typeof employees.$inferSelect;
 export type InsertEmployee = typeof employees.$inferInsert;
 export type AttendanceRecord = typeof attendance.$inferSelect;
 export type InsertAttendance = typeof attendance.$inferInsert;
+export type PayrollRecord = typeof payroll.$inferSelect;
+export type InsertPayroll = typeof payroll.$inferInsert;

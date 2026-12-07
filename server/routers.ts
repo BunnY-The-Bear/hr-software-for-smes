@@ -4,6 +4,8 @@ import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, router } from "./_core/trpc";
 import { employeesRouter } from "./hr/employees";
 import { attendanceRouter } from "./hr/attendance";
+import { payrollRouter } from "./hr/payroll";
+import { reportsRouter } from "./hr/reports";
 
 export const appRouter = router({
   system: systemRouter,
@@ -17,6 +19,8 @@ export const appRouter = router({
   }),
   employees: employeesRouter,
   attendance: attendanceRouter,
+  payroll: payrollRouter,
+  reports: reportsRouter,
 });
 
 export type AppRouter = typeof appRouter;
