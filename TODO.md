@@ -27,7 +27,12 @@
   defaults), duplicate/absent/leave conflict handling, own history, and the
   `attendance.todayBoard` live-status query. GPS is not collected in v1;
   nullable location fields are in place for later geofencing.
-- [ ] **Phase 2 web UI** — Account management on the Employees page, live
-  today board on the Attendance page, settings UI.
+- [x] **Phase 2 web UI** — Account management panel in the employee detail
+  modal (create with one-time temporary password + copy, reset with
+  confirmation, enable/disable, last login; admin-only with graceful
+  non-admin explanation), live today board on the Attendance page
+  (30-second auto-refresh, worked duration, Android/manual source), and
+  work-start/grace settings panel. Phase 1 reviewed and merged (PR #1);
+  run `pnpm db:migrate` after deploy before using against live data.
 - [ ] **Phase 3 Android app** — Login, forced password change, check in/out,
   my history; confirm the public HTTPS server address before building.

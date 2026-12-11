@@ -508,3 +508,35 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 .hr-ai-disclosure{margin:8px 1px 0;color:#a0989f;font-size:7.5px;line-height:1.6}
 .ai-draft-panel{grid-column:1/-1;display:grid;gap:7px;padding:11px;border:1px solid #ece4ef;border-radius:10px;background:#fcf9fd}.ai-draft-panel>label{display:grid;gap:7px;color:#6b5b73;font-size:10px;font-weight:650}.ai-draft-panel>label span{display:flex;align-items:center;gap:6px}.ai-draft-panel textarea{width:100%;min-height:54px;resize:vertical;padding:8px 9px;border:1px solid #e9e2eb;border-radius:8px;outline:none;color:#4d4650;background:#fff;font:inherit;font-size:9px;line-height:1.7}.ai-draft-panel textarea:focus{border-color:#b7a5c1;box-shadow:0 0 0 3px #f4eff6}.ai-draft-hint{color:#988e9b;font-size:8px;line-height:1.6}.ai-draft-panel>.button-secondary{justify-self:start;min-height:32px;font-size:9px}.ai-suggestion-card{display:grid;gap:6px;padding:10px;border:1px solid #e9e0ec;border-radius:9px;background:#fff}.ai-suggestion-card b{color:#685573;font-size:9px}.ai-suggestion-card span{color:#615b64;font-size:9px}.ai-suggestion-card .button-primary{justify-self:start;min-height:31px;padding:0 10px;font-size:9px}.ai-suggestion-card small{color:#968e98;font-size:8px;line-height:1.6}
 @media(max-width:700px){.hr-ai-root{right:13px;bottom:14px}.hr-ai-panel{right:-4px;bottom:55px;width:min(380px,calc(100vw - 22px));height:min(620px,calc(100vh - 98px));min-height:min(390px,calc(100vh - 98px))}.hr-ai-launcher{min-height:43px;padding:0 13px}.hr-ai-disclosure{font-size:7px}}
+
+/* Android check-in/out Phase 2: account panel, today board, settings */
+.account-panel{margin:4px 22px 6px;padding:14px;border:1px solid #ece4ef;border-radius:12px;background:#fcf9fd;display:grid;gap:10px}
+.account-panel-head{display:flex;align-items:center;gap:8px;color:#6b5b73}
+.account-panel-head h3{margin:0;font-size:12px;flex:1}
+.account-panel-note{margin:0;color:#8d8590;font-size:10px;line-height:1.7}
+.account-form-row{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.account-form-row label{display:grid;gap:6px;flex:1;min-width:160px;color:#68616b;font-size:10px;font-weight:600}
+.account-meta{display:flex;flex-wrap:wrap;gap:8px 16px;color:#8d8590;font-size:10px}
+.account-meta b{color:#514b53}
+.account-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.account-confirm{display:grid;gap:9px;padding:11px;border:1px solid #f0e2c8;border-radius:10px;background:#fdf8ec}
+.account-confirm p{margin:0;color:#7a6a4a;font-size:10px;line-height:1.7}
+.issued-password{display:grid;gap:6px;padding:12px;border:1px solid #dfe9df;border-radius:10px;background:#f5faf5;color:#4c5b4c;font-size:11px}
+.issued-password b{font-size:11px}
+.issued-password code{padding:2px 7px;border-radius:6px;background:#fff;border:1px solid #e2ece2;font-size:12px;font-weight:700;letter-spacing:.4px}
+.issued-password small{color:#8a9a8a;font-size:9px;line-height:1.6}
+.today-board{overflow:hidden;margin-bottom:16px}
+.today-board .panel-toolbar h2{display:flex;align-items:center;gap:7px}
+.today-board-summary{display:flex;flex-wrap:wrap;gap:8px 20px;padding:12px 19px;border-top:1px solid #f1edeb;border-bottom:1px solid #f1edeb;color:#8d8790;font-size:10px}
+.today-board-summary span{display:flex;align-items:center;gap:6px}
+.today-board-summary i{width:7px;height:7px;border-radius:50%}
+.today-board-summary b{color:#39323b;font-size:12px}
+.today-board-table{min-width:720px}
+.settings-panel{padding:15px 19px;margin-bottom:16px;display:grid;gap:11px}
+.settings-head{display:flex;align-items:center;gap:8px;color:#6b5b73}
+.settings-head h2{margin:0;font-size:13px}
+.settings-form{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.settings-form label{display:grid;gap:6px;color:#68616b;font-size:10px;font-weight:600}
+.settings-form .hr-input{width:150px}
+.settings-note{flex-basis:100%}
+@media(max-width:700px){.account-panel{margin:4px 14px 6px}.account-actions .button-primary,.account-actions .button-secondary{flex:1}.settings-form label{flex:1}.settings-form .hr-input{width:100%}}
