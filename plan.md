@@ -69,3 +69,29 @@ Phase 1 adds the backend only (web UI is Phase 2, Android app is Phase 3):
 - `settings.*` (admin only): read/update work start time and late grace.
 - HR manual attendance entry remains the fallback and is marked
   `source = manual`; app entries are `source = android`.
+
+## Android check-in/out — Phase 2 web UI (2026-12-11)
+
+Phase 1 was reviewed, fixed (check-in/out race guards, after-midnight
+check-out, default-username validation, rate-limiter pruning, scrypt
+parameter caps, today-board HR-marked status), and merged to `main`
+(PR #1). Apply migration `0004` with `pnpm db:migrate` in the deployed
+environment before using these screens against live data.
+
+Phase 2 adds the owner/HR web UI only (Android app is Phase 3):
+
+- Employees page: per-employee Android login account panel inside the
+  employee detail modal — account status, create account (username defaults
+  to the employee code, lower-case), one-time temporary password display
+  with copy affordance, password reset behind an inline confirmation, and
+  enable/disable. Admin-only: non-admin users see an explanation instead of
+  controls, and the admin queries are not fired for them.
+- Attendance page: live today board above the existing register —
+  present/late/not-yet-arrived/checked-out/absent-leave summary, per-employee
+  state with check-in/out times, worked duration, and record source
+  (Android app vs HR manual), auto-refreshing every 30 seconds with a manual
+  refresh button. Manual register saves invalidate the board.
+- Attendance page: work start time + late grace minutes settings panel
+  (admin-only, same graceful degradation for non-admins).
+- Burmese labels and existing Lotus Afterhours styling throughout; no
+  backend changes in Phase 2.
