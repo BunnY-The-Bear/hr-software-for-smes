@@ -29,13 +29,21 @@ export function verifyPassword(password: string, stored: string): boolean {
   if (parts.length !== 6 || parts[0] !== "scrypt") return false;
   const [, n, r, p, saltHex, hashHex] = parts;
   const expected = Buffer.from(hashHex, "hex");
-  if (expected.length === 0) return false;
+  // Cap stored parameters so a corrupted/hostile row cannot force huge work.
+  const N = Number(n), R = Number(r), P = Number(p);
+  if (
+    expected.length === 0 || expected.length > 128 ||
+    saltHex.length > 128 ||
+    !Number.isInteger(N) || N < 1024 || N > 131072 || (N & (N - 1)) !== 0 ||
+    !Number.isInteger(R) || R < 1 || R > 32 ||
+    !Number.isInteger(P) || P < 1 || P > 16
+  ) return false;
   let actual: Buffer;
   try {
     actual = scryptSync(password, Buffer.from(saltHex, "hex"), expected.length, {
-      N: Number(n),
-      r: Number(r),
-      p: Number(p),
+      N,
+      r: R,
+      p: P,
     });
   } catch {
     return false;
@@ -135,6 +143,12 @@ export class LoginRateLimiter {
 
   /** Records an attempt; returns false when the key is over the limit. */
   allow(key: string, now: number = Date.now()): boolean {
+    // Bound memory: prune expired windows when the map grows large.
+    if (this.attempts.size > 10_000) {
+      for (const [k, v] of this.attempts) {
+        if (now - v.windowStart >= this.windowMs) this.attempts.delete(k);
+      }
+    }
     const entry = this.attempts.get(key);
     if (!entry || now - entry.windowStart >= this.windowMs) {
       this.attempts.set(key, { count: 1, windowStart: now });

@@ -92,9 +92,8 @@ export const attendanceRouter = router({
             ? record.status
             : record.checkOut
               ? ("checked_out" as const)
-              : record.checkIn
-                ? record.status
-                : ("not_arrived" as const);
+              : // HR-marked present/late counts even without a typed time.
+                record.status;
         return {
           employeeId: employee.id,
           employeeCode: employee.employeeCode,

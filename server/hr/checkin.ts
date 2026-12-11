@@ -1,5 +1,5 @@
 import { TRPCError } from "@trpc/server";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { attendance } from "../../drizzle/schema";
 import { getDb } from "../db";
@@ -66,6 +66,18 @@ async function getTodayRecord(
   return record;
 }
 
+function previousWorkDate(workDate: string): string {
+  const d = new Date(`${workDate}T00:00:00.000Z`);
+  d.setUTCDate(d.getUTCDate() - 1);
+  return d.toISOString().slice(0, 10);
+}
+
+function isDuplicateKeyError(error: unknown): boolean {
+  const code = (error as { code?: unknown } | null)?.code;
+  const causeCode = (error as { cause?: { code?: unknown } } | null)?.cause?.code;
+  return code === "ER_DUP_ENTRY" || causeCode === "ER_DUP_ENTRY";
+}
+
 export const checkinRouter = router({
   today: employeeProcedure.query(async ({ ctx }) => {
     const db = await getDb();
@@ -92,6 +104,12 @@ export const checkinRouter = router({
         message: `Already checked in today at ${existing.checkIn}.`,
       });
     }
+    if (existing?.checkOut) {
+      throw new TRPCError({
+        code: "CONFLICT",
+        message: "Today already has a check-out time. Please contact HR.",
+      });
+    }
     const settings = await getHrSettings(db);
     const status = attendanceStatusForCheckIn(
       time,
@@ -100,19 +118,31 @@ export const checkinRouter = router({
     );
     if (existing) {
       // HR pre-marked present/late without a time; fill in the real check-in.
-      await db
+      // Conditional update so a concurrent check-in cannot overwrite the first.
+      const [result] = await db
         .update(attendance)
         .set({ status, checkIn: time, checkInAt: now, source: "android" })
-        .where(eq(attendance.id, existing.id));
+        .where(and(eq(attendance.id, existing.id), isNull(attendance.checkIn)));
+      if (result.affectedRows === 0) {
+        throw new TRPCError({ code: "CONFLICT", message: "Already checked in today." });
+      }
     } else {
-      await db.insert(attendance).values({
-        employeeId: ctx.employee.employeeId,
-        workDate,
-        status,
-        checkIn: time,
-        checkInAt: now,
-        source: "android",
-      });
+      try {
+        await db.insert(attendance).values({
+          employeeId: ctx.employee.employeeId,
+          workDate,
+          status,
+          checkIn: time,
+          checkInAt: now,
+          source: "android",
+        });
+      } catch (error) {
+        // Unique employee/day index: a concurrent check-in won the race.
+        if (isDuplicateKeyError(error)) {
+          throw new TRPCError({ code: "CONFLICT", message: "Already checked in today." });
+        }
+        throw error;
+      }
     }
     const record = await getTodayRecord(db, ctx.employee.employeeId, workDate);
     return todayState(record, workDate);
@@ -122,7 +152,17 @@ export const checkinRouter = router({
     if (!db) throw new Error("Database is not available");
     const now = new Date();
     const { workDate, time } = yangonNow(now);
-    const existing = await getTodayRecord(db, ctx.employee.employeeId, workDate);
+    let existing = await getTodayRecord(db, ctx.employee.employeeId, workDate);
+    if (!existing?.checkIn) {
+      // After-midnight finish: close yesterday's still-open check-in instead
+      // of stranding it. Only when today has no check-in of its own.
+      const yesterday = await getTodayRecord(
+        db,
+        ctx.employee.employeeId,
+        previousWorkDate(workDate),
+      );
+      if (yesterday?.checkIn && !yesterday.checkOut) existing = yesterday;
+    }
     if (!existing?.checkIn) {
       throw new TRPCError({
         code: "CONFLICT",
@@ -135,12 +175,15 @@ export const checkinRouter = router({
         message: `Already checked out today at ${existing.checkOut}.`,
       });
     }
-    await db
+    const [result] = await db
       .update(attendance)
       .set({ checkOut: time, checkOutAt: now, source: "android" })
-      .where(eq(attendance.id, existing.id));
-    const record = await getTodayRecord(db, ctx.employee.employeeId, workDate);
-    return todayState(record, workDate);
+      .where(and(eq(attendance.id, existing.id), isNull(attendance.checkOut)));
+    if (result.affectedRows === 0) {
+      throw new TRPCError({ code: "CONFLICT", message: "Already checked out today." });
+    }
+    const record = await getTodayRecord(db, ctx.employee.employeeId, existing.workDate);
+    return todayState(record, existing.workDate);
   }),
   myHistory: employeeProcedure
     .input(z.object({ limit: z.number().int().min(1).max(90).default(30) }).optional())

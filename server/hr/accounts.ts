@@ -92,6 +92,13 @@ export const accountsRouter = router({
         });
       }
       const username = input.username ?? employee.employeeCode.trim().toLowerCase();
+      if (!input.username && !usernameInput.safeParse(username).success) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message:
+            "Employee code cannot be used as a username; please provide a username explicitly",
+        });
+      }
       const [usernameTaken] = await db
         .select({ id: employeeAccounts.id })
         .from(employeeAccounts)

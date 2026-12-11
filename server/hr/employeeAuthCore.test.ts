@@ -24,6 +24,8 @@ describe("employee password hashing", () => {
     expect(hashPassword("same-password")).not.toBe(hashPassword("same-password"));
     expect(verifyPassword("same-password", "not-a-hash")).toBe(false);
     expect(verifyPassword("same-password", "")).toBe(false);
+    // Hostile/corrupted stored parameters must not force huge scrypt work.
+    expect(verifyPassword("x", `scrypt$1073741824$8$1$${"00".repeat(16)}$${"00".repeat(64)}`)).toBe(false);
   });
 
   it("generates typable temporary passwords and unique session tokens", () => {
