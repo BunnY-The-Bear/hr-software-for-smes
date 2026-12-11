@@ -34,3 +34,38 @@ Manus AI requests use the project's monthly AI allowance and can draw from its p
 ## Design direction — Lotus Afterhours
 
 Use the approved deep lotus plum (`#5A4268`) and warm ivory (`#F5EFE4`) palette, with clean ledger tables, labeled status chips, clear Burmese labels and Myanmar-friendly typography. Keep the desktop navigation rail and responsive mobile menu. Money totals use tabular figures, distinguish net and gross, and render MMK clearly. The Assistant uses a compact floating launcher opening an in-app side panel, short suggested prompts, a shared daily counter and cost/privacy disclosure; it must not obscure mobile form actions. AI suggestions are clearly labeled and reviewed before applying. Add brief motion only for dialogs and feedback; honor reduced-motion preferences.
+
+## Android check-in/out — Phase 1 backend (2026-12-11)
+
+Employees will check in/out from an Android app; the owner/HR views live status
+in HR Lite. Decisions: employees use their own login accounts, created by the
+owner/admin only (no self-registration, temporary password with forced change
+on first login); no GPS in v1, but nullable location fields exist from day one
+so geofencing can be switched on later without a breaking migration.
+
+Phase 1 adds the backend only (web UI is Phase 2, Android app is Phase 3):
+
+- Schema (additive, migration `0004_android_checkin_phase1`): `employee_accounts`
+  (one per employee, unique username, scrypt password hash, must-change and
+  active flags), `employee_sessions` (opaque tokens stored as SHA-256 hashes,
+  30-day expiry, revocable), `hr_settings` (single row: work start time,
+  default 09:00, and late grace minutes, default 15), and `attendance`
+  additions (`checkInAt`/`checkOutAt` server timestamps, nullable
+  lat/lng/accuracy, `source` manual/android).
+- `accounts.*` (admin only): list employees with account status, create an
+  account with a one-time temporary password, reset password (revokes
+  sessions), enable/disable. Password hashes are never returned.
+- `employeeAuth.*`: login (rate-limited, generic credential errors), forced
+  password change, `me`, logout. Employee auth is a Bearer session token,
+  independent of the Manus OAuth flow used by the owner/HR web UI. An employee
+  token can only access that employee's own records; while a password change
+  is required, only change-password/me/logout are reachable.
+- `checkin.*`: today state, check-in (server Asia/Yangon timestamp,
+  present/late from settings, duplicate and absent/leave conflicts rejected),
+  check-out (worked minutes), own history. One check-in per day in v1.
+- `attendance.todayBoard` (protected): every active employee's state today
+  (not arrived / present / late / checked out / absent / leave) with times
+  and worked minutes, for the Phase 2 live board.
+- `settings.*` (admin only): read/update work start time and late grace.
+- HR manual attendance entry remains the fallback and is marked
+  `source = manual`; app entries are `source = android`.

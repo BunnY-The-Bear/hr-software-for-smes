@@ -29,6 +29,13 @@
       "when": 1796630850946,
       "tag": "0003_harsh_golden_guardian",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "5",
+      "when": 1796967886213,
+      "tag": "0004_android_checkin_phase1",
+      "breakpoints": true
     }
   ]
 }

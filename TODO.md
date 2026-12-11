@@ -17,3 +17,17 @@
 - [x] **Operational checks and saved delivery** — Configure the managed development process and route manifest; run type/build checks and verify migrations, runtime, and health endpoint without writing or deleting managed HR data; save the finished change as a project checkpoint.
 
 - [x] **Embedded HR AI Assistant and shared daily cap** — Provide an in-app assistant for signed-in HR users; answer in Burmese (or English when asked in English) using only the selected month's aggregate attendance context, without sending employee names, email addresses, phone numbers, payroll values, or records to the model. Add optional AI suggestions for employee department and position from a short description, and only apply those two fields when the user explicitly requests the suggestion; never save the form automatically. Limit both assistant and form-draft calls together to five per Asia/Yangon calendar day across the app, reject requests after the cap, show remaining usage, limit user input to 500 characters and model output to 400 tokens. Keep Manus credentials server-side. Disclose that the project's monthly AI allowance is used and that paid WebDev balance could be charged after it is exhausted; do not guarantee free usage. Do not enable AI tax, social-security, labor-law, payroll, salary, payment or deduction formulas, or automatically set/mark payroll data.
+
+## Android check-in/out
+
+- [x] **Phase 1 backend** — Owner-created employee login accounts (temporary
+  password, forced change, reset/disable, admin-only), Bearer session tokens
+  stored hashed, employee login with rate limiting, server-timestamp
+  check-in/out with present/late from owner settings (09:00 + 15 min grace
+  defaults), duplicate/absent/leave conflict handling, own history, and the
+  `attendance.todayBoard` live-status query. GPS is not collected in v1;
+  nullable location fields are in place for later geofencing.
+- [ ] **Phase 2 web UI** — Account management on the Employees page, live
+  today board on the Attendance page, settings UI.
+- [ ] **Phase 3 Android app** — Login, forced password change, check in/out,
+  my history; confirm the public HTTPS server address before building.
