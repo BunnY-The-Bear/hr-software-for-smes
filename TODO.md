@@ -31,3 +31,8 @@
   today board on the Attendance page, settings UI.
 - [ ] **Phase 3 Android app** — Login, forced password change, check in/out,
   my history; confirm the public HTTPS server address before building.
+
+## Production SaaS readiness
+
+- [ ] **Tenant-isolated SaaS security** — Before onboarding multiple organizations, define workspace ownership, membership and role permissions; derive tenant context from authenticated membership; tenant-scope employee, attendance, payroll, reports, settings and AI quota queries; define invitation, suspension, session revocation, audit and retention policies; backfill existing data only under an approved migration/backup plan; add cross-tenant and role authorization tests; verify backup/restore and production operations. See `docs/SAAS_SECURITY_READINESS.md`. Do not publish as a multi-tenant HR SaaS or apply tenant migrations until these blockers are resolved.
+- [x] **Basic request-size hardening** — Limit global JSON and URL-encoded request bodies to 1 MB because current HR APIs do not accept file uploads.
